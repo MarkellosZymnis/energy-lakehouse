@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy & Weather Lakehouse: Project Guide</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e4e1da;
+    --accent:#1f6f8b; --accent-soft:#e3f0f4; --warn:#9a5b00; --warn-soft:#fbf0dc;
+    --ok:#2f7a3e; --ok-soft:#e5f2e7; --code:#f3f1ec;
+    --bronze:#a8662f; --silver:#7a8491; --gold:#b38b00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171c; --panel:#1b1f26; --ink:#e6e8ec; --muted:#9aa3b2; --line:#2c323c;
+      --accent:#6cb8d4; --accent-soft:#1d3440; --warn:#e0a84f; --warn-soft:#3a2c14;
+      --ok:#7cc58a; --ok-soft:#1c3322; --code:#232831;
+      --bronze:#d08a50; --silver:#a9b2bf; --gold:#e0b928;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1200px;margin:0 auto}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line)}
+  nav .brand{font-weight:700;font-size:15px;margin-bottom:14px}
+  nav a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 8px;border-radius:6px}
+  nav a:hover{background:var(--accent-soft);color:var(--ink)}
+  main{padding:36px 44px 80px;min-width:0}
+  h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+  h2{font-size:24px;margin:56px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:18px;margin:28px 0 8px}
+  p{margin:10px 0}
+  .lead{font-size:18px;color:var(--muted);max-width:780px}
+  a{color:var(--accent)}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+  pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;font-size:13.5px;line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--panel)}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--accent-soft);font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:6px;margin:14px 0}
+  .warn{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:6px;margin:14px 0}
+  .ok{border-left:4px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:6px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:4px}
+  .must{background:#d64545;color:#fff}.should{background:#d98a1c;color:#fff}.nice{background:#6b7a8f;color:#fff}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:600}
+  details[open] summary{margin-bottom:6px}
+  .where{color:var(--muted);font-size:14px}
+  /* pipeline diagram */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0}
+  .step{flex:1 1 130px;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);font-size:13.5px}
+  .step b{display:block;font-size:14px;margin-bottom:4px}
+  .arrow{align-self:center;color:var(--muted);font-size:20px}
+  .bronze{border-top:5px solid var(--bronze)} .silver{border-top:5px solid var(--silver)} .gold{border-top:5px solid var(--gold)}
+  .src{border-top:5px solid var(--accent)} .serve{border-top:5px solid var(--ok)}
+  .cross{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .cross span{border:1px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:var(--panel)}
+  .timeline{border-left:3px solid var(--accent);margin:12px 0 12px 8px;padding-left:18px}
+  .timeline div{margin:0 0 12px}
+  .timeline b{color:var(--accent)}
+  .check{list-style:none;padding-left:0}
+  .check li::before{content:"☐ ";color:var(--accent)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">⚡ Project Guide</div>
+  <a href="#big-picture">1. The big picture</a>
+  <a href="#layers">2. The layers of a data project</a>
+  <a href="#daily">3. One day in the pipeline</a>
+  <a href="#repo">4. Repository structure</a>
+  <a href="#model">5. The data model</a>
+  <a href="#workflow">6. How you work on it</a>
+  <a href="#concepts">7. Concepts explained</a>
+  <a href="#skills">8. Skills &amp; tools</a>
+  <a href="#path">9. Learning order</a>
+  <a href="#interview">10. Interview &amp; pitfalls</a>
+  <a href="#resources">11. Free resources</a>
+</nav>
+
+<main>
+<h1>Energy &amp; Weather Lakehouse</h1>
+<p class="lead">What you need to understand to build this project on your own: how it's structured, why it's built that way, and which skills and tools you need to learn. All examples come from the real data we checked during the feasibility study (25 Nov 2026).</p>
+
+<!-- 1 -->
+<h2 id="big-picture">1. The big picture</h2>
+<p>Every day, a program collects Greek electricity data (production per power plant, load, imports/exports, forecasts) from <b>IPTO (ADMIE)</b>, weather from <b>Open-Meteo</b> and later prices from <b>ENTSO-E</b>. It stores them, cleans them, combines them into analysis-ready tables, and shows them in a dashboard. Everything runs <b>automatically</b>, is <b>tested</b> and costs <b>€0</b>.</p>
+
+<div class="flow">
+  <div class="step src"><b>Sources</b>IPTO files (xls), Open-Meteo (JSON), ENTSO-E (XML)</div><div class="arrow">→</div>
+  <div class="step src"><b>Ingestion</b>Python downloads new files every morning</div><div class="arrow">→</div>
+  <div class="step bronze"><b>Bronze</b>Raw files exactly as received</div><div class="arrow">→</div>
+  <div class="step silver"><b>Silver</b>Clean, typed tables in UTC, no duplicates</div><div class="arrow">→</div>
+  <div class="step gold"><b>Gold</b>Star schema ready for questions</div><div class="arrow">→</div>
+  <div class="step serve"><b>Serving</b>Dashboard, SQL, (later) AI</div>
+</div>
+<div class="cross"><span>🕒 Orchestration (scheduling)</span><span>✅ Data quality</span><span>🔐 Security &amp; secrets</span><span>🧪 Tests &amp; CI/CD</span><span>📚 Docs &amp; lineage</span><span>💶 Cost control</span></div>
+
+<div class="note"><b>The sentence for the interview:</b> “I built a lakehouse on Databricks/Azure that loads incremental data from ENTSO-E, IPTO and Open-Meteo every day, transforms it with PySpark into a star schema in Delta Lake, with data-quality checks, orchestration and CI/CD, and it costs €0.”</div>
+
+<!-- 2 -->
+<h2 id="layers">2. The layers of a data project</h2>
+<p>Almost every data engineering project, from a small one to a bank's, has the same layers. If you understand them, you can read any architecture diagram.</p>
+
+<table>
+<tr><th style="width:16%">Layer</th><th style="width:34%">What it does</th><th>In our project</th><th style="width:16%">Tools</th></tr>
+<tr><td><b>Sources</b></td><td>Where the data comes from. You don't control them: they change format, have gaps, go down.</td><td>IPTO: 74 file categories, one file per day ~06:05. Open-Meteo: hourly weather. ENTSO-E: prices (with token).</td><td>APIs, files</td></tr>
+<tr><td><b>Ingestion</b></td><td>Fetches the data and stores it <i>without changing it</i>. Must be <b>incremental</b> (only new data) and <b>idempotent</b> (safe to run again).</td><td>IPTO republishes files with a new version (<code>_01</code>, <code>_17</code>…), so we keep a <i>manifest</i> (url, version, hash) and download only what's new or changed.</td><td>Python, requests, GitHub Actions / Azure Function</td></tr>
+<tr><td><b style="color:var(--bronze)">Bronze</b></td><td>Raw copy, append-only. If a parser has a bug, we fix it and re-process from here without re-downloading.</td><td><code>bronze/ipto/SystemRealizationSCADA/date=2026-11-24/…_01.xls</code></td><td>ADLS / Databricks Volume</td></tr>
+<tr><td><b style="color:var(--silver)">Silver</b></td><td>Cleaning and standardisation: types, UTC, units, duplicates, one row per fact. <b>Most of the real work happens here.</b></td><td>Excel parsing <i>by labels</i> (layout changed 2015→2026), DST handling, two forecast formats (before/after Nov 2020), unpivot 24/25 hours → rows.</td><td>PySpark, Delta Lake</td></tr>
+<tr><td><b style="color:var(--gold)">Gold</b></td><td>Business-shaped tables: facts and dimensions (star schema), aggregations.</td><td><code>fact_unit_generation_hourly</code>, <code>dim_unit</code> (SCD2), <code>dim_date</code>, <code>fact_weather_hourly</code>…</td><td>Spark SQL (or dbt)</td></tr>
+<tr><td><b>Serving</b></td><td>Where people (or programs) use the data.</td><td>Databricks SQL dashboard / Power BI. Later: forecasting, text-to-SQL.</td><td>Databricks SQL, Power BI</td></tr>
+<tr><td><b>Orchestration</b></td><td>Who runs what, when, in what order, with retries and alerts.</td><td>07:00: ingestion → bronze→silver → DQ → gold → dashboard. Failure → email.</td><td>Databricks Jobs, GitHub Actions cron</td></tr>
+<tr><td><b>Data quality</b></td><td>Automated checks that the data makes sense <i>before</i> anyone sees it.</td><td>Completeness per day (2018 gaps!), file date = row date, sum of plants ≈ total, IPTO vs ENTSO-E reconciliation.</td><td>Delta constraints, expectations, pytest</td></tr>
+<tr><td><b>Governance &amp; security</b></td><td>Who sees what, where secrets live, where data comes from (lineage).</td><td>ENTSO-E token in Key Vault / GitHub Secrets, never in Git. Unity Catalog: <code>catalog.schema.table</code>.</td><td>Unity Catalog, Key Vault, RBAC</td></tr>
+<tr><td><b>DevOps</b></td><td>Version control, tests, automatic deployment, environments (dev/prod).</td><td>Each PR runs tests; merge to main deploys jobs with Databricks Asset Bundles.</td><td>Git, GitHub Actions, Asset Bundles</td></tr>
+</table>
+
+<!-- 3 -->
+<h2 id="daily">3. One day in the pipeline</h2>
+<div class="timeline">
+  <div><b>06:05</b> · IPTO publishes yesterday's files (e.g. <code>20261124_SystemRealizationSCADA_01.xls</code>).</div>
+  <div><b>07:00</b> · <b>Ingestion</b> (GitHub Action): asks the API for the file list of the last 7 days (<i>trailing window</i>, to catch republished versions), compares it with the manifest, downloads only new/changed files to bronze. Also fetches Open-Meteo weather (re-fetches the last 7–10 days, which may have been revised).</div>
+  <div><b>07:15</b> · <b>Bronze → Silver</b> (Databricks Job): reads only the new files (Auto Loader), parses Excel by labels, converts local hours to UTC (DST!), unpivots to one row per plant per hour, <code>MERGE</code> into silver (no duplicates even if it runs twice).</div>
+  <div><b>07:25</b> · <b>Data quality</b>: 24 hours per day (23/25 on DST days)? Values in a plausible range? Sum of plants ≈ total load? Failed rows go to a <i>quarantine</i> table, and serious failures stop the pipeline.</div>
+  <div><b>07:30</b> · <b>Gold</b>: updates the facts for the affected dates and <code>dim_unit</code> (new plant? retired plant?).</div>
+  <div><b>07:35</b> · Dashboard refreshes. If something failed: email/alert with a clear message.</div>
+</div>
+
+<!-- 4 -->
+<h2 id="repo">4. Repository structure</h2>
+<p>A good repo lets someone understand the project in 2 minutes. Code goes in <code>src/</code> as <b>Python modules</b>, not only notebooks. Notebooks are for exploration.</p>
+<pre>energy-lakehouse/
+├── README.md                 ← architecture diagram, how to run it, decisions, "what I'd improve"
+├── databricks.yml            ← Asset Bundle: jobs, schedules, dev/prod environments
+├── pyproject.toml            ← dependencies, linter (ruff), pytest settings
+├── .github/workflows/
+│   ├── ingest.yml            ← daily cron: download new files → bronze
+│   └── ci.yml                ← on every PR: lint + unit tests (+ deploy on main)
+├── conf/
+│   └── sources.yml           ← which file categories, which weather locations, time windows
+├── src/energy_lakehouse/
+│   ├── ingestion/            ← API clients (IPTO, Open-Meteo, ENTSO-E), manifest, retries
+│   ├── silver/               ← Excel parsers, time/DST utilities, unit mapping
+│   ├── gold/                 ← SQL for dimensions and facts
+│   └── quality/              ← data-quality rules
+├── notebooks/                ← exploration only (not production)
+├── tests/
+│   ├── fixtures/             ← small sample files (2015 + 2026 + DST days)
+│   ├── unit/                 ← parsers, DST conversion, idempotency
+│   └── data/                 ← checks against real tables
+├── docs/
+│   ├── architecture.png
+│   ├── data_dictionary.md    ← each table, its grain and columns
+│   └── decisions/            ← ADRs: "why Delta", "why hourly grain", …
+└── infra/                    ← (stretch) Terraform/Bicep for Azure resources</pre>
+<div class="note">The files we already have (<code>PLAN.md</code>, <code>docs/feasibility.md</code>, <code>archive/</code>) are your <b>personal notes</b>. The GitHub <code>README.md</code> is written in English for recruiters.</div>
+
+<!-- 5 -->
+<h2 id="model">5. The data model (gold)</h2>
+<p>The <b>star schema</b>: at the centre, <b>fact</b> tables (measurements, many rows), around them <b>dimension</b> tables (descriptions: who, what, where, when). The most important decision is the <b>grain</b>: what exactly one row means.</p>
+<div class="grid2">
+  <div class="card"><b>Facts</b> (grain in brackets)
+    <ul>
+      <li><code>fact_unit_generation_hourly</code> (plant × hour UTC)</li>
+      <li><code>fact_system_load_hourly</code> (hour)</li>
+      <li><code>fact_interconnection_flow_hourly</code> (country × hour)</li>
+      <li><code>fact_forecast</code> (type × version ISP1/2/3 × time)</li>
+      <li><code>fact_weather_hourly</code> (location × hour)</li>
+      <li><code>fact_price_hourly</code> (hour, from ENTSO-E)</li>
+    </ul></div>
+  <div class="card"><b>Dimensions</b>
+    <ul>
+      <li><code>dim_date</code>, <code>dim_hour</code>: weekday, holiday, season</li>
+      <li><code>dim_unit</code>: plant name, fuel, <b>valid_from / valid_to</b> (SCD2: plants retire, new ones appear)</li>
+      <li><code>dim_fuel_type</code>: lignite, gas, hydro, RES, oil</li>
+      <li><code>dim_country</code>: interconnections (Albania, Bulgaria, N. Macedonia, Italy, Turkey)</li>
+      <li><code>dim_location</code>: weather points and their role (load, wind, PV)</li>
+    </ul></div>
+</div>
+<p class="where">Real example from the feasibility check: in 2015 there were lignite units such as Kardia and Amyntaio that are gone in 2026, while in 2026 there are 165 RES units (PV, wind). That's exactly why <code>dim_unit</code> needs history (SCD Type 2).</p>
+
+<!-- 6 -->
+<h2 id="workflow">6. How you work on it (the workflow)</h2>
+<h3>Principle 1: Walking skeleton first</h3>
+<p>Don't build each layer perfectly one after another. First build a <b>thin, rough end-to-end version</b>: one category (<code>SystemRealizationSCADA</code>), one day, bronze → silver → gold → one chart. Then thicken it. That way integration problems show up in week 1, not week 10.</p>
+<h3>Principle 2: Small sub-projects</h3>
+<p>The project is split into pieces of 0.5–3 weeks (SP00, SP01…), each with a clear deliverable. Each one follows the same cycle:</p>
+<div class="flow">
+  <div class="step"><b>1. Research &amp; design</b>~20% of the time. What, why, how.</div><div class="arrow">→</div>
+  <div class="step"><b>2. ✋ Approval</b>Plan agreed</div><div class="arrow">→</div>
+  <div class="step"><b>3. Build</b>Small modules, docstrings, linter</div><div class="arrow">→</div>
+  <div class="step"><b>4. Tests</b>Unit, then data / integration</div><div class="arrow">→</div>
+  <div class="step"><b>5. Docs</b>README, data dictionary, decision</div><div class="arrow">→</div>
+  <div class="step"><b>6. Review &amp; mock interview</b>Can I explain it?</div><div class="arrow">→</div>
+  <div class="step"><b>7. ✋ Close</b>Definition of Done</div>
+</div>
+<h3>Principle 3: Git from day one</h3>
+<p>Small commits with clear messages (<code>feat: parse SystemRealizationSCADA by labels</code>), one branch per sub-project, PRs to yourself. A recruiter reads your Git history as a sign of how you work.</p>
+<h3>Principle 4: Write down decisions</h3>
+<p>Every significant choice (e.g. “hourly grain, UTC”) goes into a decisions table with the <b>why</b>. In interviews they will ask “why did you do X?”, and that's where the answer is.</p>
+
+<!-- 7 -->
+<h2 id="concepts">7. Concepts explained (click to open)</h2>
+<p>Each concept: what it is in simple words, and <span class="where">where you'll see it in the project</span>.</p>
+
+<h3>Architecture</h3>
+<details><summary>ETL vs ELT</summary><p><b>ETL</b> = Extract → Transform → Load: transform <i>before</i> storing. <b>ELT</b> = Extract → Load → Transform: store raw data first, transform inside the warehouse/lakehouse. Modern cloud platforms mostly use ELT because storage is cheap and you can re-transform at any time.</p><p class="where">Here: ELT. Raw files go to bronze first, transformations happen in Databricks.</p></details>
+<details><summary>Data lake vs data warehouse vs lakehouse</summary><p><b>Lake</b>: cheap storage of files of any type (raw, flexible, but no guarantees). <b>Warehouse</b>: structured tables with SQL, transactions, performance (more expensive, less flexible). <b>Lakehouse</b>: files in a lake + a table format (Delta Lake) that adds warehouse features (ACID, schemas, SQL).</p><p class="where">Here: lakehouse. ADLS/Volumes + Delta Lake on Databricks.</p></details>
+<details><summary>Medallion architecture (bronze / silver / gold)</summary><p>A convention for layers of increasing quality. Bronze = raw, silver = clean and conformed, gold = business-ready. It lets you re-process from any layer and shows clearly where each transformation lives.</p></details>
+<details><summary>Batch vs streaming</summary><p><b>Batch</b>: process chunks at intervals (every day). <b>Streaming</b>: process each event as it arrives (seconds). Streaming is more complex and only worth it when you need fresh data within seconds or minutes.</p><p class="where">Here: batch (IPTO publishes once a day). Using Kafka for daily data would be over-engineering, and saying so in an interview is a plus.</p></details>
+
+<h3>Storage &amp; formats</h3>
+<details><summary>Parquet and Delta Lake</summary><p><b>Parquet</b>: a columnar file format, compressed and fast for analytics (reads only the columns you need). <b>Delta Lake</b>: Parquet files + a transaction log that gives ACID transactions, <code>MERGE</code> (upsert), <b>time travel</b> (see the table as it was yesterday), schema enforcement and evolution.</p><p class="where">Here: all silver/gold tables are Delta.</p></details>
+<details><summary>Partitioning and the small-files problem</summary><p>Partitioning = splitting a table into folders by a column (e.g. <code>date</code>), so queries read only what they need. Too many tiny files make things slow, so we use <code>OPTIMIZE</code> to compact them. Don't over-partition small data.</p><p class="where">Here: partition bronze by date. Silver/gold are small enough that partitioning by month or not at all is fine. Measure, don't guess.</p></details>
+<details><summary>Schema-on-read vs schema-on-write, schema drift</summary><p>Bronze accepts anything (schema-on-read). Silver enforces a schema (schema-on-write). <b>Schema drift</b> = the source changes its structure without warning.</p><p class="where">Here: the IPTO layout changed between 2015 and 2026 (sheet names, Greek → English labels). We parse by labels and keep tests with old and new samples.</p></details>
+
+<h3>Loading data correctly</h3>
+<details><summary>Incremental load and watermark</summary><p>Load only what's new since last time instead of everything. The <b>watermark</b> is the “up to where have I loaded” marker (e.g. the last date or file version).</p><p class="where">Here: manifest of downloaded files + trailing window of 7 days.</p></details>
+<details><summary>Idempotency</summary><p>Running the same job 1 or 5 times gives the <b>same result</b>, with no duplicates. Essential because jobs fail and get retried. Achieved with <code>MERGE</code> on a key, or by overwriting a partition.</p><p class="where">Here: key = (unit, hour_utc). Republished files replace older values.</p></details>
+<details><summary>Backfill</summary><p>Loading historical data (e.g. all of 2012–2020) after the pipeline already works for new data. Usually needs special handling for old formats.</p><p class="where">Here: a separate sub-project. The old market regime before Nov 2020 plus the 2018/2020 gaps.</p></details>
+<details><summary>Late-arriving and revised data</summary><p>Data that arrives late or changes after you loaded it.</p><p class="where">Here: IPTO republishes files, and the newest Open-Meteo archive days get revised. Solution: re-load a window + <code>MERGE</code>.</p></details>
+<details><summary>Time zones and DST</summary><p>Always store time in <b>UTC</b>, and convert to local time only for display. Daylight saving days have 23 or 25 hours.</p><p class="where">Here: IPTO files always have 25 hour columns. On the spring DST day, hours 24/25 contain placeholders (2 and 0), not real data!</p></details>
+
+<h3>Data modeling</h3>
+<details><summary>Dimensional modeling (Kimball), facts and dimensions</summary><p>A way to design tables for analysis: <b>facts</b> = numeric measurements of events (MWh), <b>dimensions</b> = context (which plant, which day). Joined, they form a star schema. Simple SQL, fast queries, easy to understand.</p></details>
+<details><summary>Grain</summary><p>What exactly <b>one row</b> of a fact table represents. Decide it first, because everything else follows from it. Mixing grains in one table is the most common modeling mistake.</p><p class="where">Here: plant × hour UTC. The 15-min forecasts are aggregated to hourly in gold (the raw 15-min stays in silver).</p></details>
+<details><summary>Surrogate keys vs natural keys</summary><p>Natural key = an ID from the source (plant name). Surrogate key = our own number (unit_key). Needed when the natural key changes or when we keep history.</p></details>
+<details><summary>SCD (Slowly Changing Dimensions) Type 1 and Type 2</summary><p><b>Type 1</b>: overwrite, no history. <b>Type 2</b>: keep a new row per change with <code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>. Lets you answer “what was true on date X”.</p><p class="where">Here: <code>dim_unit</code>. Plants appear, retire, and get renamed.</p></details>
+
+<h3>Quality &amp; operations</h3>
+<details><summary>Data quality dimensions</summary><p><b>Completeness</b> (is everything there?), <b>validity</b> (allowed values and ranges), <b>uniqueness</b> (no duplicates), <b>consistency</b> (sums match, sources agree), <b>timeliness/freshness</b> (did today's data arrive?).</p><p class="where">Here: 24 hours per day, MWh ≥ 0 (except flows/pumping), sum of plants ≈ total, IPTO vs ENTSO-E load, data from yesterday present by 08:00.</p></details>
+<details><summary>Quarantine (dead-letter) table</summary><p>Rows that fail checks go to a separate table instead of being silently dropped or breaking everything. You inspect them later.</p></details>
+<details><summary>Orchestration</summary><p>Running tasks in the correct order (a DAG), on a schedule, with retries, timeouts and alerts.</p><p class="where">Here: Databricks Jobs (multi-task) plus GitHub Actions for ingestion.</p></details>
+<details><summary>CI/CD and Infrastructure as Code</summary><p><b>CI</b>: every change runs tests automatically. <b>CD</b>: approved changes are deployed automatically. <b>IaC</b>: cloud resources described in code (Terraform/Bicep) instead of clicking in the portal, so they're reproducible and can be deleted and recreated.</p><p class="where">Here: GitHub Actions + Databricks Asset Bundles. Terraform is a stretch goal.</p></details>
+<details><summary>Secrets and access</summary><p>Passwords and tokens never go in code or Git. They live in a secret store (Key Vault, GitHub Secrets, Databricks secrets). Grant access by role (RBAC), with the minimum needed.</p></details>
+<details><summary>Observability and cost</summary><p>Logs, run history, row counts per run, and alerts, so you know what happened without guessing. In the cloud: auto-terminate clusters, budgets and alerts. A forgotten cluster is the classic expensive mistake.</p></details>
+
+<h3>Spark (how it thinks)</h3>
+<details><summary>Lazy evaluation, transformations vs actions</summary><p>Spark doesn't execute anything when you write <code>filter</code> or <code>select</code> (transformations). It builds a plan and runs it only on an <b>action</b> (<code>count</code>, <code>write</code>, <code>show</code>). That's why the error sometimes appears “later than expected”.</p></details>
+<details><summary>Partitions, shuffles, joins</summary><p>Data is split into partitions processed in parallel. A <b>shuffle</b> moves data between machines (expensive: <code>groupBy</code>, <code>join</code>). A <b>broadcast join</b> sends a small table to every machine and avoids the shuffle (perfect for dimensions).</p></details>
+<details><summary>Why use Spark for “small” data?</summary><p>Our data is ~1–1.5 GB raw, which pandas could handle. We use Spark to learn the tool used in industry and so the design scales. Saying this honestly in an interview shows judgment.</p></details>
+
+<!-- 8 -->
+<h2 id="skills">8. Skills &amp; tools you need</h2>
+<p><span class="pill must">MUST</span> needed to build the core · <span class="pill should">SHOULD</span> makes it professional · <span class="pill nice">NICE</span> stretch / bonus</p>
+
+<table>
+<tr><th style="width:17%">Skill / tool</th><th style="width:9%">Level</th><th style="width:30%">What you need from it</th><th>You're ready when you can…</th></tr>
+<tr><td><b>Python</b></td><td><span class="pill must">MUST</span></td><td>functions, modules, packages, venv, files and paths, <code>requests</code>, JSON, exceptions and retries, <code>logging</code>, type hints, <code>datetime</code> + <code>zoneinfo</code></td><td>…write a script that lists IPTO files for a date range, downloads only new ones with retries, and logs what it did.</td></tr>
+<tr><td><b>SQL</b></td><td><span class="pill must">MUST</span></td><td>JOINs, GROUP BY, CTEs, <b>window functions</b> (<code>ROW_NUMBER</code>, <code>LAG</code>), <code>MERGE</code>, DDL, views</td><td>…keep the latest version per (unit, hour) with <code>ROW_NUMBER</code>, and write a <code>MERGE</code> upsert.</td></tr>
+<tr><td><b>Data modeling</b></td><td><span class="pill must">MUST</span></td><td>Kimball basics: grain, facts, dimensions, surrogate keys, SCD2, star schema</td><td>…draw the star schema of this project on paper and explain the grain of each fact.</td></tr>
+<tr><td><b>PySpark</b></td><td><span class="pill must">MUST</span></td><td>DataFrame API, <code>select/filter/withColumn</code>, joins, aggregations, windows, unpivot (<code>stack</code>/<code>melt</code>), reading/writing Delta, lazy evaluation</td><td>…turn a “24 hour columns” table into rows (unit, hour, MWh) and write it to Delta.</td></tr>
+<tr><td><b>Databricks</b></td><td><span class="pill must">MUST</span></td><td>Workspace, notebooks vs Python files, Unity Catalog (<code>catalog.schema.table</code>), Volumes, Jobs, Auto Loader, SQL editor &amp; dashboards, Free Edition limits</td><td>…run a 3-task job (bronze → silver → gold) on a schedule and see its history.</td></tr>
+<tr><td><b>Delta Lake</b></td><td><span class="pill must">MUST</span></td><td>ACID, <code>MERGE</code>, time travel, constraints, schema evolution, <code>OPTIMIZE</code></td><td>…re-run a load twice and prove with time travel that nothing was duplicated.</td></tr>
+<tr><td><b>Git &amp; GitHub</b></td><td><span class="pill must">MUST</span></td><td>commits, branches, PRs, <code>.gitignore</code>, readable history, README</td><td>…work in branches and merge via PRs with clear messages.</td></tr>
+<tr><td><b>Testing</b></td><td><span class="pill must">MUST</span></td><td><code>pytest</code>, fixtures (sample files), testing parsers and DST, data tests</td><td>…show tests that fail if the 2015 or the DST file stops parsing correctly.</td></tr>
+<tr><td><b>Data quality</b></td><td><span class="pill should">SHOULD</span></td><td>DQ dimensions, rules as code, quarantine, reconciliation</td><td>…show a table of today's DQ results and explain what happens on failure.</td></tr>
+<tr><td><b>Orchestration &amp; CI/CD</b></td><td><span class="pill should">SHOULD</span></td><td>GitHub Actions (cron + CI), Databricks Jobs, Asset Bundles, secrets</td><td>…merge a PR and have tests + deployment happen automatically.</td></tr>
+<tr><td><b>Azure</b></td><td><span class="pill should">SHOULD</span></td><td>subscriptions &amp; resource groups, ADLS Gen2, RBAC / managed identity, Key Vault, Azure Functions, Cost Management (DP-900 level)</td><td>…create and delete the project's resources and say what they cost.</td></tr>
+<tr><td><b>Linux / CLI</b></td><td><span class="pill should">SHOULD</span></td><td>terminal basics, environment variables, <code>curl</code>, Databricks CLI, Azure CLI</td><td>…run and debug everything from the terminal.</td></tr>
+<tr><td><b>Visualisation</b></td><td><span class="pill should">SHOULD</span></td><td>Databricks SQL dashboards or Power BI Desktop on the gold layer</td><td>…show a dashboard that answers 3–4 clear questions.</td></tr>
+<tr><td><b>Excel parsing</b></td><td><span class="pill should">SHOULD</span></td><td><code>openpyxl</code> / <code>xlrd</code> / <code>calamine</code>, reading by labels, defensive parsing</td><td>…parse both 2015 and 2026 layouts with the same code.</td></tr>
+<tr><td><b>dbt</b></td><td><span class="pill nice">NICE</span></td><td>models, tests, docs on Databricks (<code>dbt-databricks</code>)</td><td>…rebuild gold with dbt and show the lineage graph.</td></tr>
+<tr><td><b>Terraform / Bicep</b></td><td><span class="pill nice">NICE</span></td><td>declare Azure resources as code</td><td>…create and destroy the Azure environment with one command.</td></tr>
+<tr><td><b>Docker</b></td><td><span class="pill nice">NICE</span></td><td>containerise the ingestion</td><td>…run ingestion identically on any machine.</td></tr>
+</table>
+
+<!-- 9 -->
+<h2 id="path">9. Learning order</h2>
+<p>Each step unlocks a piece of the project. Learn just enough, build that piece, then go on. Don't try to “finish” a tool before you use it.</p>
+<table>
+<tr><th>#</th><th>Learn</th><th>Then build</th></tr>
+<tr><td>1</td><td>SQL basics → window functions (your 03-Skills/01-sql)</td><td>Practice queries on Olist (P1)</td></tr>
+<tr><td>2</td><td>Python for DE: requests, files, logging, retries, venv, pytest</td><td>The ingestion client for IPTO + Open-Meteo, locally</td></tr>
+<tr><td>3</td><td>Git &amp; GitHub, CLI</td><td>Repo set up, first PRs, GitHub Action that runs ingestion</td></tr>
+<tr><td>4</td><td>Data modeling (Kimball)</td><td>Star schema design on paper + data dictionary</td></tr>
+<tr><td>5</td><td>Databricks Free Edition + PySpark basics + Delta</td><td><b>Walking skeleton:</b> one file → bronze → silver → gold → one chart</td></tr>
+<tr><td>6</td><td>Incremental loads, idempotency, MERGE, DST</td><td>Daily incremental silver + correct UTC</td></tr>
+<tr><td>7</td><td>Data quality</td><td>DQ rules, quarantine, gap report</td></tr>
+<tr><td>8</td><td>Orchestration &amp; CI/CD (Jobs, Asset Bundles, Actions)</td><td>Fully automatic daily run + CI</td></tr>
+<tr><td>9</td><td>Azure + DP-900</td><td>ADLS + Key Vault + (short) Azure Databricks demo</td></tr>
+<tr><td>10</td><td>Visualisation</td><td>Dashboard + README + 5-minute presentation</td></tr>
+<tr><td>11</td><td>(Optional) ENTSO-E, backfill 2012–2020, dbt, Terraform</td><td>Prices, reconciliation, full history</td></tr>
+</table>
+<div class="ok"><b>Final check: you can do this yourself when you can…</b>
+<ul class="check">
+<li>draw the architecture from memory and explain each layer</li>
+<li>explain what happens if the job runs twice, or a file is republished</li>
+<li>explain how you handle DST and why everything is stored in UTC</li>
+<li>explain the grain of each fact and why <code>dim_unit</code> is SCD2</li>
+<li>show the tests and DQ checks and what they caught</li>
+<li>say how much it costs and how you keep it at €0</li>
+</ul></div>
+
+<!-- 10 -->
+<h2 id="interview">10. Interview questions &amp; common pitfalls</h2>
+<div class="grid2">
+<div class="card"><b>Questions they'll ask about this project</b>
+<ol>
+<li>Walk me through your architecture.</li>
+<li>Why ELT and a lakehouse, not a classic warehouse?</li>
+<li>How is your pipeline idempotent? What if it runs twice?</li>
+<li>What happens when a source republishes or revises data?</li>
+<li>How did you handle time zones and daylight saving?</li>
+<li>What's the grain of your fact table? Why?</li>
+<li>Why SCD2 for power plants?</li>
+<li>What data-quality checks do you have? What did they find?</li>
+<li>How do you backfill history?</li>
+<li>Why Spark for 1.5 GB? What changes at 100× the data?</li>
+<li>How do you deploy and test changes?</li>
+<li>How much does it cost? How do you control it?</li>
+</ol></div>
+<div class="card"><b>Pitfalls to avoid</b>
+<ul>
+<li>Building every layer “perfectly” before anything runs end-to-end</li>
+<li>All code in notebooks, with no modules or tests</li>
+<li>Parsing Excel by cell position (it breaks on layout changes)</li>
+<li>Storing local time instead of UTC</li>
+<li>Secrets in code or in Git</li>
+<li>Forgetting a running cluster</li>
+<li>Over-engineering (Kafka or streaming for daily files)</li>
+<li>A README that says <i>what</i> but not <i>why</i></li>
+<li>Copying code you can't explain. In the interview you must defend every line.</li>
+</ul></div>
+</div>
+
+<!-- 11 -->
+<h2 id="resources">11. Free resources</h2>
+<table>
+<tr><th>Topic</th><th>Start here</th></tr>
+<tr><td>All of DE, end-to-end</td><td><a href="https://github.com/DataTalksClub/data-engineering-zoomcamp">Data Engineering Zoomcamp</a> (Docker, warehouse, dbt, Spark, streaming)</td></tr>
+<tr><td>Databricks</td><td><a href="https://docs.databricks.com/aws/en/getting-started/free-edition">Databricks Free Edition docs</a> · <a href="https://www.databricks.com/learn/training/home">Databricks Academy</a> (free self-paced courses)</td></tr>
+<tr><td>PySpark</td><td><a href="https://spark.apache.org/docs/latest/api/python/getting_started/index.html">PySpark Getting Started</a> (official quickstarts)</td></tr>
+<tr><td>Delta Lake</td><td><a href="https://docs.delta.io/latest/index.html">Delta Lake documentation</a> (MERGE, time travel)</td></tr>
+<tr><td>Data modeling</td><td><a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/">Kimball dimensional modeling techniques</a> (free summaries)</td></tr>
+<tr><td>SQL</td><td>SQLBolt → Mode SQL Tutorial → <a href="https://datalemur.com/blog/sql-window-functions-interview-questions">DataLemur window functions</a> (see 02-Resources)</td></tr>
+<tr><td>Python</td><td><a href="https://docs.python.org/3/tutorial/">Official Python tutorial</a> · <a href="https://docs.pytest.org/en/stable/getting-started.html">pytest getting started</a></td></tr>
+<tr><td>GitHub Actions</td><td><a href="https://docs.github.com/en/actions">GitHub Actions docs</a> (schedules, secrets)</td></tr>
+<tr><td>Azure</td><td>Microsoft Learn: DP-900 learning path + free practice assessment</td></tr>
+<tr><td>Concepts (book, not free)</td><td><i>Fundamentals of Data Engineering</i>, Reis &amp; Housley (O'Reilly). The best overview of the field.</td></tr>
+</table>
+<div class="warn">Rule from your README: <b>you write the code.</b> Use AI to ask “why” and to review, not to produce ready-made solutions. If you're stuck for more than 20 minutes, ask for a hint.</div>
+
+<footer>Project: P6 Energy &amp; Weather Lakehouse · Guide created 25 Nov 2026 · Based on <code>PLAN.md</code> and <code>docs/feasibility.md</code></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<title>Energy Lakehouse Sub-Projects</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column; summary → principles → overview table → phase sections with sub-project cards → open questions */
+:root{
+  --bg:#f6f8fa; --panel:#ffffff; --fg:#17202b; --muted:#5a6675; --line:#dfe5ec;
+  --accent:#0f6a8a; --accent-soft:#e2f0f5;
+  --ph-a:#4b6cb7; --ph-b:#0f8a7a; --ph-c:#7a5bb5; --ph-d:#b5781f; --ph-e:#b04a5a; --ph-f:#2f8a3e; --ph-g:#2b7bbd; --ph-h:#7c8796;
+  --star:#d59a12; --warn:#9a5b00; --warn-soft:#fbf0dc;
+  --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --panel:#182029; --fg:#e4e9ef; --muted:#9aa6b4; --line:#2a3440;
+  --accent:#5fb8d6; --accent-soft:#183140;
+  --ph-a:#8aa4e6; --ph-b:#4cc7b4; --ph-c:#b39ae6; --ph-d:#e0a64e; --ph-e:#e07f8f; --ph-f:#6fca7c; --ph-g:#6aaee8; --ph-h:#a4aebb;
+  --star:#f0bd3c; --warn:#e8b45c; --warn-soft:#382a14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --panel:#182029; --fg:#e4e9ef; --muted:#9aa6b4; --line:#2a3440;
+  --accent:#5fb8d6; --accent-soft:#183140;
+  --ph-a:#8aa4e6; --ph-b:#4cc7b4; --ph-c:#b39ae6; --ph-d:#e0a64e; --ph-e:#e07f8f; --ph-f:#6fca7c; --ph-g:#6aaee8; --ph-h:#a4aebb;
+  --star:#f0bd3c; --warn:#e8b45c; --warn-soft:#382a14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.6 var(--font-body)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.2}
+h1{font-size:2.2rem;margin:.2rem 0 .6rem}
+h2{font-size:1.45rem;margin:3rem 0 .8rem}
+h3{font-size:1.1rem;margin:0}
+p{margin:.5rem 0;max-width:72ch}
+.eyebrow{font:500 .75rem/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.status{display:inline-block;font:600 .75rem/1 var(--font-mono);background:var(--warn-soft);color:var(--warn);padding:.35rem .6rem;border-radius:4px;letter-spacing:.04em}
+.lead{font-size:1.08rem;color:var(--muted)}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+code{background:var(--accent-soft);padding:.05rem .3rem;border-radius:3px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:1.6rem 0}
+.stat{border-top:2px solid var(--fg);padding-top:.5rem}
+.stat b{display:block;font:700 1.6rem/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.88rem}
+
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px 28px;margin-top:1rem}
+.principle h3{font-size:1rem;margin-bottom:.2rem}
+.principle p{color:var(--muted);font-size:.94rem;margin:0}
+
+.tablebox{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:.5rem .65rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 .72rem/1.2 var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td a{color:var(--fg);text-decoration:none;font-weight:600}
+td a:hover{color:var(--accent);text-decoration:underline}
+.phase-row td{background:var(--accent-soft);font:600 .8rem/1.2 var(--font-mono);letter-spacing:.04em;padding:.4rem .65rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.45rem;vertical-align:middle}
+
+.phase{margin-top:3.2rem}
+.phase-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:3px solid var(--pc);padding-bottom:.4rem}
+.phase-head h2{margin:0}
+.phase-head .meta{color:var(--muted);font-size:.9rem}
+.phase-intro{color:var(--muted);margin:.7rem 0 0}
+
+.sp{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:6px;padding:18px 20px;margin-top:16px;scroll-margin-top:16px}
+.sp-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.sp-id{font:600 .85rem/1 var(--font-mono);color:var(--pc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{font:500 .74rem/1 var(--font-mono);border:1px solid var(--line);border-radius:99px;padding:.3rem .55rem;color:var(--muted);white-space:nowrap}
+.chip .s{color:var(--star);letter-spacing:.05em}
+.goal{margin:.55rem 0 .2rem;font-weight:500}
+.why{color:var(--muted);font-size:.93rem;margin:0 0 .8rem}
+.sp-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 26px}
+.sp-body h4{font:600 .7rem/1 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .35rem}
+.sp-body ol{margin:0;padding-left:1.2rem}
+.sp-body li{margin:.18rem 0}
+.facts{display:grid;gap:.7rem}
+.facts div p{margin:0;font-size:.93rem}
+.ties{margin-top:.9rem;padding-top:.7rem;border-top:1px dashed var(--line);font-size:.86rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+.ties b{color:var(--fg);font-weight:600}
+
+.milestone{margin:22px 0 0;padding:12px 16px;border:1px dashed var(--pc);border-radius:6px;font-size:.95rem}
+.milestone b{font-family:var(--font-display)}
+
+.q{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-top:12px}
+.q h3{font-size:1rem;margin-bottom:.3rem}
+.q p{margin:.25rem 0;font-size:.94rem}
+.rec{color:var(--accent);font-weight:600}
+.honest{background:var(--warn-soft);border-radius:6px;padding:12px 16px;margin-top:1rem}
+
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{margin-top:3rem;color:var(--muted);font-size:.85rem}
+@media (max-width:720px){.sp-body{grid-template-columns:1fr}.chips{margin-left:0}h1{font-size:1.75rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">P6 · Energy &amp; Weather Lakehouse</div>
+  <h1>Sub-project plan</h1>
+  <p><span class="status">AGREED v1 · 26 NOV 2026</span> · <a href="https://claude.ai/artifact/6TmLKsVn5mwMVqFTvi6Bq4" target="_blank" rel="noopener">Project map</a></p>
+  <p class="lead">The whole project, cut into small pieces you can finish in half a week to two weeks each. Every piece ends with something that runs, is tested and is written up, and each one teaches one or two new ideas. We agreed this split, and all five recommendations below, on 26 Nov 2026.</p>
+
+  <div class="stats">
+    <div class="stat"><b>17</b><span>core sub-projects to a portfolio-ready version (SP00–SP16)</span></div>
+    <div class="stat"><b>~20 wk</b><span>for the core at 10–15 h/week</span></div>
+    <div class="stat"><b>+3</b><span>Azure sub-projects (recommended, after the core)</span></div>
+    <div class="stat"><b>+4</b><span>optional extensions (forecasts, prices, backfill, dbt)</span></div>
+  </div>
+
+  <h2 id="why">Why this division</h2>
+  <div class="principles">
+    <div class="principle"><h3>One new idea per piece</h3><p>Each sub-project introduces one or two concepts (idempotency, DST, SCD2…). You learn them while building, without five new things at once.</p></div>
+    <div class="principle"><h3>Something rough end-to-end, early</h3><p>SP03 is a walking skeleton: one file goes from download to a chart in week ~5. Integration problems show up then, not in month four.</p></div>
+    <div class="principle"><h3>One source first, then repeat</h3><p>IPTO goes through every layer before weather starts. In SP08 you repeat the same patterns on a simpler source, which is how they stick.</p></div>
+    <div class="principle"><h3>The hard parts get their own piece</h3><p>DST, idempotent loads, SCD2 and data quality are each a sub-project. They're also the interview questions, so each one gives you a story to tell.</p></div>
+    <div class="principle"><h3>Built on the real findings</h3><p>Every quirk from the feasibility check (F1–F7) is assigned to a specific sub-project, so nothing we found gets forgotten.</p></div>
+    <div class="principle"><h3>Showable before it's finished</h3><p>The core ends with a portfolio-ready version. Azure and the extensions come after and can be cut without breaking anything.</p></div>
+  </div>
+
+  <h2 id="overview">Overview</h2>
+  <p>Click a name to jump to its details. Difficulty is relative to this project: ★ = new but straightforward, ★★★ = the tricky parts.</p>
+  <div class="tablebox"><table id="overview-table">
+    <thead><tr><th>SP</th><th>Name</th><th>Weeks</th><th>Difficulty</th><th>Needs</th><th>Main thing you learn</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <div id="phases"></div>
+
+  <h2 id="discuss">Questions for you</h2>
+  <p>These are the choices that change the plan. I've put my recommendation under each, but they're your call.</p>
+
+  <div class="q"><h3>1. Is the size right?</h3>
+    <p>Most pieces are 1–1.5 weeks. SP05 (the Excel parser) is the biggest at 2 weeks. I could split it into "thermal + hydro sections" and "RES + load + flows sections".</p>
+    <p class="rec">My recommendation: keep it as one, but split it if you're still on it after 2 weeks.</p></div>
+
+  <div class="q"><h3>2. When does Azure come in?</h3>
+    <p>Athens consulting job ads ask for Azure. Here it comes after the core (SP17–SP19), because the Free Edition does the learning for €0 and the student credit is limited.</p>
+    <p class="rec">My recommendation: keep it after the core. If you start interviewing earlier, move SP17 straight after SP09.</p></div>
+
+  <div class="q"><h3>3. Design the data model before or after the skeleton?</h3>
+    <p>Most tutorials design the model first. I put SP04 after SP03 so you design it having already touched the real data.</p>
+    <p class="rec">My recommendation: after, as proposed.</p></div>
+
+  <div class="q"><h3>4. Should ENTSO-E prices be core?</h3>
+    <p>Prices make the dashboard more interesting, and the IPTO vs ENTSO-E reconciliation is a strong data-quality story. But it depends on a token we don't have yet.</p>
+    <p class="rec">My recommendation: optional for now. If the token arrives before SP11, pull SP21 into the core right after SP11.</p></div>
+
+  <div class="q"><h3>5. Dashboard tool</h3>
+    <p>Databricks SQL dashboards are free and live next to the data. Power BI is very common in Greek consulting, but the free Desktop version doesn't share or refresh online.</p>
+    <p class="rec">My recommendation: Databricks SQL for the project. Power BI stays in your separate analysis projects.</p></div>
+
+  <div class="honest"><b>About time.</b> Your roadmap gives P6 about weeks 11–14. This plan is closer to 20 weeks of core work at 10–15 h/week. You said timing isn't a concern, but your roadmap and this plan should agree. Options: accept the longer timeline and update the roadmap; or treat milestone M2 (after SP11, ~week 14) as the first "show it" point and continue from there. I'd do the second.</div>
+
+  <footer>Based on <code>PLAN.md</code> v2, <code>docs/feasibility.md</code> and <code>docs/project-guide.html</code>. Weeks are estimates for 10–15 h/week and include learning time. Next step after we agree: the project map (dependency graph).</footer>
+</div>
+
+<script>
+const PHASES = [
+  {key:"A", color:"--ph-a", name:"Foundations", intro:"Get set up, get to know the data, and write the first real code: a downloader. No Spark yet."},
+  {key:"B", color:"--ph-b", name:"Walking skeleton", intro:"A rough version of the whole pipeline, end to end. Ugly is fine. The point is that it runs."},
+  {key:"C", color:"--ph-c", name:"Make the data correct (silver)", intro:"Replace the rough parts with correct ones. This is where most data-engineering work happens."},
+  {key:"D", color:"--ph-d", name:"Gold and data quality", intro:"Turn clean data into the star schema and prove it's trustworthy."},
+  {key:"E", color:"--ph-e", name:"Automate", intro:"From “I run it” to “it runs itself, and changes are tested and deployed automatically”."},
+  {key:"F", color:"--ph-f", name:"Show it", intro:"Turn the work into something a recruiter understands in two minutes."},
+  {key:"G", color:"--ph-g", name:"Azure (recommended, after the core)", intro:"Move the same design onto Azure using the student credit, then tear it down."},
+  {key:"H", color:"--ph-h", name:"Optional extensions", intro:"Each one is independent. Pick the ones you find interesting, or none."}
+];
+
+const SPS = [
+ {id:"SP00", ph:"A", name:"Setup and accounts", wk:"0.5", d:1, deps:"–",
+  goal:"An empty but working project, and an answer to how data gets into the Free Edition.",
+  why:"Small on purpose: you get a first commit and a first green test before any real code.",
+  steps:["Create the GitHub repo, venv, pyproject.toml, .gitignore, README stub","Set up ruff and pytest with one trivial test","Create a Databricks Free Edition account, a catalog and schemas (bronze, silver, gold)","Connectivity test: can a Free Edition notebook reach admie.gr and open-meteo.com? Can you upload a file from your laptop to a Volume with the Databricks CLI?"],
+  out:"A runnable repo and a short note with the connectivity answers.",
+  need:"Basic Python, a GitHub account.",
+  learn:"Git workflow, virtual environments, project layout, Databricks workspace and Unity Catalog names.",
+  done:"`pytest` passes locally, the repo is on GitHub, and the connectivity note is written.",
+  finding:"Free Edition outbound limits", iq:"How is your project organised?"},
+ {id:"SP01", ph:"A", name:"Get to know the data", wk:"1", d:1, deps:"SP00",
+  goal:"Understand what's inside the IPTO and Open-Meteo files before writing pipeline code.",
+  why:"Every later decision depends on this. Data engineers spend real time here, and it's the step most tutorials skip.",
+  steps:["Call the IPTO API by hand (browser, curl) and read the JSON list","Download 8–10 sample files: a 2021 and a 2026 file, both 2025 DST days, a republished version","Explore them in a local notebook with pandas: sections, labels, units, totals","Do the same for one Open-Meteo request","Write docs/data_notes.md and keep the samples as test fixtures"],
+  out:"docs/data_notes.md and tests/fixtures/ with real sample files.",
+  need:"pandas basics.",
+  learn:"REST APIs and JSON, Excel file structure, exploratory analysis, writing data documentation.",
+  done:"You can explain each section of a SystemRealizationSCADA file and its quirks without opening it.",
+  finding:"F3, F4, F7", iq:"How did you get to know your sources?"},
+ {id:"SP02", ph:"A", name:"IPTO downloader", wk:"1.5", d:2, deps:"SP01",
+  goal:"A Python module that downloads only new or changed IPTO files for a date range.",
+  why:"Your first production-style code: small, testable, and no Spark yet, so you can focus on writing clean Python.",
+  steps:["Function to list files for a category and date range","Download into landing/ipto/<category>/date=YYYY-MM-DD/ with a clear naming rule","Manifest (url, version, hash, downloaded_at) so reruns skip known files","Retries with backoff, logging, command-line arguments","Unit tests with mocked HTTP responses"],
+  out:"`python -m energy_lakehouse.ingestion.ipto --start … --end …`",
+  need:"Python functions and modules, requests, pytest basics.",
+  learn:"Error handling and retries, logging, file-level idempotency, mocking in tests.",
+  done:"Running it twice downloads nothing the second time, and the tests cover the republished-file case.",
+  finding:"File version suffixes", iq:"What happens if a source republishes a file?"},
+
+ {id:"SP03", ph:"B", name:"Walking skeleton", wk:"1.5", d:2, deps:"SP02",
+  goal:"One week of files travels bronze → silver → gold → one chart, on Databricks.",
+  why:"It shows how all the layers connect before any of them is polished. Everything after this is improving a pipeline that already exists.",
+  steps:["Upload a week of files to a Volume (bronze)","Read them in PySpark, crude parse of total system load only","Write a silver Delta table, then a gold daily-total table","One chart in Databricks SQL","Write a list of everything that's ugly or wrong: that's the backlog for phase C"],
+  out:"A rough pipeline you can show, plus a backlog.",
+  need:"PySpark basics (DataFrames, read/write), basic SQL.",
+  learn:"Volumes and Unity Catalog, Spark DataFrames, writing Delta tables, Databricks SQL.",
+  done:"You can delete the tables and rebuild them from bronze with one run.",
+  finding:"–", iq:"Walk me through your architecture."},
+
+ {id:"SP04", ph:"C", name:"Design the data model", wk:"0.75", d:2, deps:"SP03",
+  goal:"The star schema on paper: grain, facts, dimensions, keys. No code.",
+  why:"Now that you've seen the data in Spark you can make informed choices. Writing them down first saves rework in SP09.",
+  steps:["Decide the grain of each fact table","List the dimensions and their columns","Decide which dimensions keep history (SCD2)","Write docs/data_dictionary.md and 2–3 decision records (ADRs)"],
+  out:"Star schema diagram, data dictionary, decision records.",
+  need:"SQL joins.",
+  learn:"Kimball dimensional modeling: grain, facts, dimensions, surrogate keys, SCD types.",
+  done:"You can explain the grain of every fact and why each dimension exists.",
+  finding:"F5, F6", iq:"What's the grain of your fact table? Why a star schema?"},
+ {id:"SP05", ph:"C", name:"SCADA parser", wk:"2", d:3, deps:"SP04",
+  goal:"Parse SystemRealizationSCADA correctly for 2021–2026, by labels, into one row per unit per hour.",
+  why:"The core of the silver layer, and the hardest parsing in the project. It gets its own two weeks.",
+  steps:["Find sections by their labels (thermal, hydro, RES, load, flows, pumping)","Handle Greek and English labels and both date formats","Unpivot the 24/25 hour columns into rows","Map each unit to a fuel type","Fixture tests for old and new layouts, and for stale monthly rows"],
+  out:"silver.unit_generation_hourly (local hour slots for now).",
+  need:"SP01 notes, Python string handling, pytest fixtures.",
+  learn:"Defensive parsing, schema drift, unpivot in PySpark (stack), test-driven parsing.",
+  done:"The same code parses the 2021 and 2026 samples and the tests prove it.",
+  finding:"F3, F5, F7", iq:"How did you handle changing file layouts?"},
+ {id:"SP06", ph:"C", name:"Time and daylight saving", wk:"0.75", d:2, deps:"SP05",
+  goal:"Every row has a correct UTC timestamp, including DST days.",
+  why:"Small and focused, because it's a classic source of silent bugs and a classic interview question.",
+  steps:["Convert (date, hour slot) to UTC with zoneinfo and Europe/Athens","Spring day: mark the placeholder hours as missing","Autumn day: keep all 25 real hours","Tests for both DST days"],
+  out:"silver tables with hour_utc; a small time utility module.",
+  need:"Python datetime.",
+  learn:"Timezones, DST, why to store UTC, Spark timestamp types.",
+  done:"A DST spring day has 23 rows and an autumn day 25, and the tests check it.",
+  finding:"F4", iq:"How did you handle time zones and daylight saving?"},
+ {id:"SP07", ph:"C", name:"Incremental and idempotent loads", wk:"1.5", d:3, deps:"SP06",
+  goal:"bronze → silver processes only new files and can run any number of times without duplicates.",
+  why:"This turns a script into a pipeline. It gets its own piece because the ideas are subtle.",
+  steps:["Process only new bronze files (Auto Loader or manifest-driven)","MERGE into silver on (unit, hour_utc), keeping the latest file version","Re-check a trailing 7-day window for republished files","A backfill command for any date range","Prove it: run twice, compare counts, inspect Delta history and time travel"],
+  out:"Incremental silver load plus a short proof in the docs.",
+  need:"SQL, Delta basics from SP03.",
+  learn:"Watermarks, MERGE, Auto Loader, Delta history and time travel, backfill.",
+  done:"Running the load twice changes nothing, and a republished file updates the right rows.",
+  finding:"File versions", iq:"Is your pipeline idempotent? What if it runs twice?"},
+ {id:"SP08", ph:"C", name:"Weather source", wk:"1", d:2, deps:"SP07",
+  goal:"Open-Meteo goes through the same layers, reusing the patterns you just built.",
+  why:"Repetition on a simpler source. You'll also refactor shared code, which is a skill in itself.",
+  steps:["Open-Meteo client reusing the HTTP and manifest code","4–6 locations with a role (load, wind, solar)","bronze JSON → silver.weather_hourly","MERGE with a 10-day revision window"],
+  out:"silver.weather_hourly, shared ingestion code.",
+  need:"SP02 and SP07.",
+  learn:"JSON handling in Spark, refactoring for reuse, late-arriving and revised data.",
+  done:"Re-running the last 10 days updates revised values without duplicates.",
+  finding:"Open-Meteo revisions", iq:"How do you handle data that changes after you loaded it?"},
+
+ {id:"SP09", ph:"D", name:"Gold star schema", wk:"1.5", d:2, deps:"SP04, SP08",
+  goal:"Build the fact and dimension tables designed in SP04.",
+  why:"Where design meets code. It's separate from SCD2 so this piece stays manageable.",
+  steps:["dim_date, dim_hour, dim_fuel_type, dim_country, dim_location","Facts: unit generation, system load, interconnection flows, weather","Surrogate keys and joins","Update the data dictionary"],
+  out:"gold schema with facts and dimensions.",
+  need:"SQL: CTEs, joins, window functions.",
+  learn:"SQL modeling in practice, surrogate keys, broadcast joins.",
+  done:"You can answer “RES share per month in 2025” with one short query.",
+  finding:"F6", iq:"Why ELT and a lakehouse?"},
+ {id:"SP10", ph:"D", name:"Power plants with history (SCD2)", wk:"1", d:3, deps:"SP09",
+  goal:"dim_unit keeps a row per version of each unit: new, retired, renamed.",
+  why:"SCD2 is a well-known concept that's tricky to get right, so it gets its own piece.",
+  steps:["Detect new, retired and changed units","valid_from, valid_to, is_current via MERGE","A mapping table for renamed units","Tests with a fake “unit renamed” case"],
+  out:"gold.dim_unit (SCD2) linked to the generation fact.",
+  need:"SP07 MERGE.",
+  learn:"SCD Type 2 logic, point-in-time joins.",
+  done:"You can answer “which lignite units were running on 1 Jan 2022?”.",
+  finding:"F5", iq:"Why SCD2 for power plants?"},
+ {id:"SP11", ph:"D", name:"Data quality", wk:"1.5", d:3, deps:"SP10",
+  goal:"Automated checks with results you can see, and bad rows set aside instead of lost.",
+  why:"Quality checks turn “it runs” into “it's trustworthy”. This is where the feasibility findings pay off.",
+  steps:["Completeness: 24 hours per day (23/25 on DST days)","Validity: value ranges; row date = file date","Consistency: sum of units ≈ total load","dq_results table and a quarantine table","Decide which failures stop the pipeline and which only warn; gap report"],
+  out:"DQ rules as code, results table, quarantine, gap report.",
+  need:"SP05–SP10.",
+  learn:"DQ dimensions, Delta constraints, fail vs warn.",
+  done:"Feeding in a broken sample file is caught and explained.",
+  finding:"F1, F4, F7", iq:"What data-quality checks do you have? What did they find?"},
+
+ {id:"SP12", ph:"E", name:"Scheduled ingestion", wk:"1", d:2, deps:"SP08",
+  goal:"The downloaders run every morning by themselves and land files in the Volume.",
+  why:"Ingestion runs outside Databricks (Free Edition limits), so it gets its own scheduler.",
+  steps:["GitHub Actions workflow on a daily cron","Upload new files to the Volume with the Databricks CLI","Databricks token in GitHub Secrets, never in code","Decide where the manifest lives"],
+  out:".github/workflows/ingest.yml running daily.",
+  need:"SP00 connectivity result, YAML basics.",
+  learn:"GitHub Actions, cron, secrets management.",
+  done:"New files appear every morning without you doing anything.",
+  finding:"Free Edition limits", iq:"Where are your secrets stored?"},
+ {id:"SP13", ph:"E", name:"Databricks Job", wk:"0.75", d:2, deps:"SP11, SP12",
+  goal:"One scheduled job runs bronze → silver → DQ → gold in order.",
+  why:"Short, because the code already exists. Here you learn to connect the steps.",
+  steps:["Multi-task job with dependencies","Schedule after ingestion","Retries, timeouts, email on failure","Look at the run history"],
+  out:"A daily job with run history.",
+  need:"SP11, SP12.",
+  learn:"Orchestration, DAGs, retries and alerts.",
+  done:"A full day runs with no manual step, and a failure sends you an email.",
+  finding:"–", iq:"How is your pipeline orchestrated?"},
+ {id:"SP14", ph:"E", name:"CI/CD", wk:"1.5", d:3, deps:"SP13",
+  goal:"Every change is tested automatically, and merging deploys the job.",
+  why:"This is what separates a project from a professional project. It comes last in this phase because it wraps what exists.",
+  steps:["ci.yml: ruff and pytest on every pull request","databricks.yml (Asset Bundle) describing the job","dev and prod targets","Deploy on merge to main"],
+  out:"CI workflow and an Asset Bundle.",
+  need:"SP13, Git branches and PRs.",
+  learn:"CI/CD, Databricks Asset Bundles, environments.",
+  done:"A PR with a failing test can't be merged; a merge updates the job.",
+  finding:"–", iq:"How do you test and deploy changes?"},
+
+ {id:"SP15", ph:"F", name:"Dashboard", wk:"1", d:1, deps:"SP13",
+  goal:"A dashboard that answers 3–4 clear questions.",
+  why:"Recruiters look at results. A good dashboard makes the pipeline visible.",
+  steps:["Pick the questions (RES share over time, load vs temperature, lignite decline, imports by country)","Write the queries on gold","Build the Databricks SQL dashboard","Add a freshness indicator from DQ results"],
+  out:"Databricks SQL dashboard plus screenshots.",
+  need:"SQL aggregations.",
+  learn:"Analytical SQL, picking the right chart.",
+  done:"Someone who's never seen the project understands each chart without you.",
+  finding:"–", iq:"What insights did you find?"},
+ {id:"SP16", ph:"F", name:"Portfolio packaging", wk:"1", d:2, deps:"SP14, SP15",
+  goal:"README, diagram, demo and a 5-minute talk, ready for recruiters.",
+  why:"Your README matters as much as the code (your own rule). This piece makes sure it gets proper time.",
+  steps:["README: architecture diagram, how to run, decisions, cost, what I'd improve","Short demo video or GIF","5-minute presentation","Full mock interview on the whole project"],
+  out:"A portfolio-ready repo. Core done.",
+  need:"Everything above.",
+  learn:"Technical writing, presenting, defending decisions.",
+  done:"You give the 5-minute talk and answer the 12 interview questions from the guide.",
+  finding:"–", iq:"Tell me about a project you're proud of."},
+
+ {id:"SP17", ph:"G", name:"Azure storage and secrets", wk:"1.5", d:2, deps:"SP16",
+  goal:"ADLS Gen2 and Key Vault on Azure for Students, with a budget alert.",
+  why:"The Azure basics consulting firms ask for, on real resources, without spending money.",
+  steps:["Resource group, budget and alert","ADLS Gen2 as landing zone","Key Vault for tokens","RBAC roles and least privilege"],
+  out:"Azure resources and docs on what each one costs.",
+  need:"Azure for Students account, DP-900 basics.",
+  learn:"Azure fundamentals, ADLS, Key Vault, RBAC, cost management.",
+  done:"You can create and delete everything and say what it costs per month.",
+  finding:"–", iq:"How much does it cost? How do you control it?"},
+ {id:"SP18", ph:"G", name:"Azure Function ingestion", wk:"1", d:2, deps:"SP17",
+  goal:"A timer-triggered Azure Function replaces the GitHub Action.",
+  why:"Shows the same ingestion running on Azure with managed identity instead of keys.",
+  steps:["Timer-triggered Function running the downloader","Managed identity to ADLS and Key Vault","Logs in Application Insights"],
+  out:"Ingestion running on Azure.",
+  need:"SP17.",
+  learn:"Serverless, managed identity, Azure monitoring.",
+  done:"Files land in ADLS daily with no secrets in code.",
+  finding:"–", iq:"How does your ingestion authenticate?"},
+ {id:"SP19", ph:"G", name:"Azure Databricks demo and teardown", wk:"1", d:3, deps:"SP18",
+  goal:"Deploy the same bundle to Azure Databricks reading ADLS, record a demo, delete everything.",
+  why:"Proves the design moves to a paid platform unchanged, at minimal cost.",
+  steps:["Azure Databricks workspace","Same Asset Bundle, Azure target","Run, record, check the bill","Tear down (Terraform optional)"],
+  out:"Demo video and a cost report.",
+  need:"SP14, SP17.",
+  learn:"Cloud deployment, portability, cost discipline.",
+  done:"Demo recorded and the bill is within budget.",
+  finding:"–", iq:"What changes when you move to production?"},
+
+ {id:"SP20", ph:"H", name:"Forecasts (ISP1)", wk:"1.5", d:3, deps:"SP11",
+  goal:"Load and RES forecasts at 15-minute resolution with versions.",
+  why:"Mixed resolutions and versioned forecasts are interesting modeling problems.",
+  steps:["Parse the xlsx forecast files","Keep 15-minute data in silver, hourly in gold","Forecast version column"],
+  out:"fact_forecast and a forecast-vs-actual chart.",
+  need:"SP05–SP11.", learn:"Mixed grains, aggregation, versioned facts.",
+  done:"Forecast error per day is visible on the dashboard.",
+  finding:"F2, F6", iq:"How do you handle different time resolutions?"},
+ {id:"SP21", ph:"H", name:"ENTSO-E prices and reconciliation", wk:"1.5", d:2, deps:"SP11, token",
+  goal:"Day-ahead prices, plus a check that IPTO and ENTSO-E load agree.",
+  why:"Adds prices and a second source for the same facts, a strong data-quality story.",
+  steps:["XML client with the token from a secret store","fact_price_hourly","Reconciliation check IPTO vs ENTSO-E load"],
+  out:"Prices in gold and a reconciliation report.",
+  need:"ENTSO-E token.", learn:"XML parsing, reconciliation between sources.",
+  done:"The reconciliation runs daily and explains any difference.",
+  finding:"ENTSO-E", iq:"How do you know your numbers are right?"},
+ {id:"SP22", ph:"H", name:"Backfill 2012–2020", wk:"2", d:3, deps:"SP11",
+  goal:"Load the old market regime and handle the 2018/2020 gaps.",
+  why:"Real backfills are messy. This one has old layouts and missing files.",
+  steps:["Old layout parsing","Gap handling and gap report","Run the backfill in chunks"],
+  out:"Full history from 2012.",
+  need:"SP05–SP11.", learn:"Backfill strategy, legacy formats.",
+  done:"14 years of data with every gap documented.",
+  finding:"F1, F2, F3", iq:"How do you backfill history?"},
+ {id:"SP23", ph:"H", name:"Gold in dbt", wk:"1", d:2, deps:"SP09",
+  goal:"Rebuild the gold layer as dbt models with tests and docs.",
+  why:"dbt is common in job ads. Doing it here lets you compare the two approaches.",
+  steps:["dbt-databricks setup","Gold models, tests, docs","Lineage graph"],
+  out:"dbt project and lineage graph.",
+  need:"SP09.", learn:"dbt models, tests, documentation.",
+  done:"`dbt build` recreates gold and the tests pass.",
+  finding:"–", iq:"Why would you use dbt?"}
+];
+
+const MILESTONES = {
+  SP03:"<b>M1 · Skeleton runs</b> (~week 5). Something end-to-end exists.",
+  SP11:"<b>M2 · Trustworthy data</b> (~week 14). Correct, incremental, tested and quality-checked. Already enough to talk about in interviews.",
+  SP16:"<b>M3 · Portfolio-ready</b> (~week 20). Automated, deployed, documented."
+};
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const stars = n => "★".repeat(n) + "☆".repeat(3 - n);
+
+const tbody = document.querySelector("#overview-table tbody");
+const phasesEl = document.getElementById("phases");
+
+PHASES.forEach(p => {
+  const items = SPS.filter(s => s.ph === p.key);
+  const total = items.reduce((a, s) => a + parseFloat(s.wk), 0);
+
+  const tr = document.createElement("tr");
+  tr.className = "phase-row";
+  tr.innerHTML = `<td colspan="6"><span class="dot" style="background:var(${p.color})"></span>${p.key} · ${esc(p.name)} · ${total} wk</td>`;
+  tbody.appendChild(tr);
+  items.forEach(s => {
+    const r = document.createElement("tr");
+    r.innerHTML = `<td class="mono">${s.id}</td><td><a href="#${s.id}">${esc(s.name)}</a></td><td>${s.wk}</td><td style="color:var(--star)">${stars(s.d)}</td><td class="mono">${esc(s.deps)}</td><td>${esc(s.learn.split(",")[0])}</td>`;
+    tbody.appendChild(r);
+  });
+
+  const sec = document.createElement("section");
+  sec.className = "phase";
+  sec.style.setProperty("--pc", `var(${p.color})`);
+  sec.innerHTML = `<div class="phase-head"><h2 id="phase-${p.key}">${p.key} · ${esc(p.name)}</h2><span class="meta">${items.length} sub-project${items.length > 1 ? "s" : ""} · ~${total} weeks</span></div><p class="phase-intro">${esc(p.intro)}</p>`;
+  items.forEach(s => {
+    const el = document.createElement("article");
+    el.className = "sp";
+    el.id = s.id;
+    el.innerHTML = `
+      <div class="sp-head"><span class="sp-id">${s.id}</span><h3>${esc(s.name)}</h3>
+        <div class="chips"><span class="chip">${s.wk} wk</span><span class="chip"><span class="s">${stars(s.d)}</span></span><span class="chip">needs ${esc(s.deps)}</span></div></div>
+      <p class="goal">${md(s.goal)}</p>
+      <p class="why">${md(s.why)}</p>
+      <div class="sp-body">
+        <div><h4>What we'll do</h4><ol>${s.steps.map(x => `<li>${md(x)}</li>`).join("")}</ol></div>
+        <div class="facts">
+          <div><h4>Deliverable</h4><p>${md(s.out)}</p></div>
+          <div><h4>You need first</h4><p>${md(s.need)}</p></div>
+          <div><h4>You'll learn</h4><p>${md(s.learn)}</p></div>
+          <div><h4>Done when</h4><p>${md(s.done)}</p></div>
+        </div>
+      </div>
+      <div class="ties"><span><b>Covers:</b> ${esc(s.finding)}</span><span><b>Interview question:</b> “${esc(s.iq)}”</span></div>`;
+    sec.appendChild(el);
+    if (MILESTONES[s.id]) {
+      const m = document.createElement("div");
+      m.className = "milestone";
+      m.innerHTML = MILESTONES[s.id];
+      sec.appendChild(m);
+    }
+  });
+  phasesEl.appendChild(sec);
+});
+</script>

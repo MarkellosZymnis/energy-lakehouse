@@ -1,0 +1,39 @@
+ENERGY & WEATHER LAKEHOUSE (P6): START HERE
+Updated: 3 Dec 2026
+
+LINKS
+-----
+Sub-project plan (24 pieces, details per piece):
+  https://claude.ai/artifact/Xh61WMh5Xavo8ErkYSqWwc
+Project map (dependencies, milestones, timeline):
+  https://claude.ai/artifact/6TmLKsVn5mwMVqFTvi6Bq4
+Project guide (structure, concepts, skills, resources):
+  04-Projects/energy-lakehouse/docs/project-guide.html
+Plan and decisions:
+  04-Projects/energy-lakehouse/PLAN.md
+Feasibility report:
+  04-Projects/energy-lakehouse/docs/feasibility.md
+
+TO DO BEFORE WE START
+---------------------
+[ ] 1. Request the ENTSO-E token (takes about 3 working days)
+       - Register at https://transparency.entsoe.eu
+       - Email transparency@entsoe.eu
+         Subject: Restful API access
+         Body: the email address you registered with
+       - When approved: My Account Settings -> Generate token
+       - Keep the token private. Never put it in code or Git.
+
+[ ] 2. Apply for Azure for Students
+       - https://azure.microsoft.com/free/students
+       - Use your university email. No credit card needed.
+
+WHEN YOU'RE BACK (planned start: morning of 4 Dec 2026)
+----------------
+Say: "let's continue the energy lakehouse"
+Working mode (decided 3 Dec): Claude = Senior Dev, you = Junior.
+Tickets as GitHub Issues, levels A (step-by-step) -> B -> C,
+PR review, comprehension questions, ADRs. See PLAN.md decisions.
+First: Sprint 0 = working rules file, GitHub/Git refresher + repo,
+VS Code + venv, Python/SQL refresher on real data, README + first ADRs.
+Then: SP00 Setup and accounts.

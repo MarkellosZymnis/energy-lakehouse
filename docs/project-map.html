@@ -1,0 +1,210 @@
+<title>Energy Lakehouse Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one wide column; dependency map (snaking rows, one row per stage) → timeline strip → reading notes */
+:root{
+  --bg:#f6f8fa; --panel:#ffffff; --fg:#17202b; --muted:#5a6675; --line:#c9d2dc; --soft:#e7edf3;
+  --accent:#0f6a8a; --accent-soft:#e2f0f5;
+  --ph-a:#4b6cb7; --ph-b:#0f8a7a; --ph-c:#7a5bb5; --ph-d:#b5781f; --ph-e:#b04a5a; --ph-f:#2f8a3e; --ph-g:#2b7bbd; --ph-h:#7c8796;
+  --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --panel:#182029; --fg:#e4e9ef; --muted:#9aa6b4; --line:#3a4654; --soft:#1e2832;
+  --accent:#5fb8d6; --accent-soft:#183140;
+  --ph-a:#8aa4e6; --ph-b:#4cc7b4; --ph-c:#b39ae6; --ph-d:#e0a64e; --ph-e:#e07f8f; --ph-f:#6fca7c; --ph-g:#6aaee8; --ph-h:#a4aebb;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --panel:#182029; --fg:#e4e9ef; --muted:#9aa6b4; --line:#3a4654; --soft:#1e2832;
+  --accent:#5fb8d6; --accent-soft:#183140;
+  --ph-a:#8aa4e6; --ph-b:#4cc7b4; --ph-c:#b39ae6; --ph-d:#e0a64e; --ph-e:#e07f8f; --ph-f:#6fca7c; --ph-g:#6aaee8; --ph-h:#a4aebb;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.6 var(--font-body)}
+.wrap{max-width:1100px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--font-display);text-wrap:balance;line-height:1.2}
+h1{font-size:2.2rem;margin:.2rem 0 .5rem}
+h2{font-size:1.35rem;margin:2.6rem 0 .6rem}
+p{margin:.5rem 0;max-width:72ch}
+.eyebrow{font:500 .75rem/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.05rem;color:var(--muted)}
+a{color:var(--accent)}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:1.2rem 0 .6rem;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;border:2px solid currentColor;display:inline-block}
+.legend .k{font-family:var(--font-mono);font-weight:600;color:var(--fg)}
+
+figure{margin:0}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+svg{display:block;width:100%;height:auto;min-width:860px}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:.6rem;max-width:80ch}
+
+/* map marks */
+.n rect{fill:var(--panel);stroke:currentColor;stroke-width:1.6}
+.n .band{fill:currentColor;stroke:none;opacity:.14}
+.n .id{font:600 11px var(--font-mono);fill:currentColor}
+.n .wk{font:500 10.5px var(--font-mono);fill:var(--muted)}
+.n .nm{font:600 13px var(--font-body);fill:var(--fg)}
+.n.dashed rect{stroke-dasharray:5 4}
+a.node:hover rect, a.node:focus-visible rect{stroke-width:3}
+a.node:focus{outline:none}
+.e{fill:none;stroke:var(--muted);stroke-width:1.5}
+.e.opt{stroke-dasharray:5 4}
+.ah{fill:var(--muted)}
+.grp{fill:var(--soft);stroke:var(--line);stroke-dasharray:4 4}
+.lbl{font:500 11px var(--font-mono);fill:var(--muted)}
+.ms circle{fill:var(--accent)}
+.ms text{font:700 10px var(--font-mono);fill:var(--bg)}
+
+/* timeline */
+.seg-l{font:600 12px var(--font-mono);fill:var(--bg)}
+.tick{stroke:var(--line)}
+.tick-l{font:500 10.5px var(--font-mono);fill:var(--muted)}
+.ms-line{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 3}
+.ms-l{font:600 11px var(--font-mono);fill:var(--accent)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;margin-top:.6rem}
+.notes h3{font:600 1rem/1.3 var(--font-display);margin:0 0 .2rem}
+.notes p{margin:0;color:var(--muted);font-size:.93rem}
+footer{margin-top:3rem;color:var(--muted);font-size:.85rem}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">P6 · Energy &amp; Weather Lakehouse · agreed 26 Nov 2026</div>
+  <h1>Project map</h1>
+  <p class="lead">All 24 sub-projects and what each one needs first. Read it like a metro map: follow the arrows from SP00 at the top left. Click any box to open its details in the sub-project plan.</p>
+
+  <div class="legend" aria-label="Phase colours">
+    <span style="color:var(--ph-a)"><i class="sw"></i><b class="k">A</b>&nbsp;Foundations</span>
+    <span style="color:var(--ph-b)"><i class="sw"></i><b class="k">B</b>&nbsp;Skeleton</span>
+    <span style="color:var(--ph-c)"><i class="sw"></i><b class="k">C</b>&nbsp;Correct data</span>
+    <span style="color:var(--ph-d)"><i class="sw"></i><b class="k">D</b>&nbsp;Gold &amp; quality</span>
+    <span style="color:var(--ph-e)"><i class="sw"></i><b class="k">E</b>&nbsp;Automate</span>
+    <span style="color:var(--ph-f)"><i class="sw"></i><b class="k">F</b>&nbsp;Show it</span>
+    <span style="color:var(--ph-g)"><i class="sw"></i><b class="k">G</b>&nbsp;Azure</span>
+    <span style="color:var(--ph-h)"><i class="sw"></i><b class="k">H</b>&nbsp;Optional</span>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg id="map" viewBox="0 0 1000 664" role="img" aria-label="Dependency map: SP00 to SP03 lead to the walking skeleton, SP04 to SP08 make the data correct, SP09 to SP11 build gold and data quality while SP12 automates ingestion in parallel, SP13 to SP16 automate and package the project, then Azure SP17 to SP19. Optional SP20 to SP23 can start after SP11.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+        </defs>
+        <g id="edges"></g>
+        <g id="groups"></g>
+        <g id="nodes"></g>
+      </svg>
+    </div>
+    <figcaption>An arrow means “finish this first”. Solid boxes are the core and Azure path; dashed boxes and arrows are optional. Blue circles mark the three milestones. SP12 (daily ingestion) only needs SP08, so you can do it alongside SP09–SP11. SP14 and SP15 can also run side by side.</figcaption>
+  </figure>
+
+  <h2>Timeline at 10–15 hours a week</h2>
+  <figure>
+    <div class="scroll">
+      <svg id="timeline" viewBox="0 0 1000 120" role="img" aria-label="Timeline: foundations weeks 0 to 3, skeleton to 4.5 (milestone M1), correct data to 10.5, gold and quality to 14.5 (milestone M2), automate to 17.75, show it to 19.75 (milestone M3), Azure to about 23.25."></svg>
+    </div>
+    <figcaption>Weeks are estimates and include learning time. Phases are drawn one after another; in practice SP12 overlaps phase D. M2 (week ~14.5) is the first point to show the project in interviews. The optional extensions (H) can start any time after M2.</figcaption>
+  </figure>
+
+  <h2>How to read it</h2>
+  <div class="notes">
+    <div><h3>The main line</h3><p>SP00 → SP11 is one chain. Each piece builds on the one before, so do them in order.</p></div>
+    <div><h3>Where it branches</h3><p>After SP08 the work splits: data modelling and quality (SP09–SP11) on one side, automated ingestion (SP12) on the other. They meet again at the Databricks Job (SP13).</p></div>
+    <div><h3>The milestones</h3><p><b>M1</b> skeleton runs (~wk 5) · <b>M2</b> trustworthy data, first interview-ready point (~wk 14.5) · <b>M3</b> portfolio-ready (~wk 20).</p></div>
+    <div><h3>ENTSO-E</h3><p>SP21 has a dashed border because it needs the token. If the token arrives before SP11, it moves into the core right after SP11.</p></div>
+  </div>
+
+  <footer>Details for every box: <a href="https://claude.ai/artifact/Xh61WMh5Xavo8ErkYSqWwc" target="_blank" rel="noopener">sub-project plan</a>. Local copy: <code>04-Projects/energy-lakehouse/docs/project-map.html</code>.</footer>
+</div>
+
+<script>
+const PLAN = "https://claude.ai/artifact/Xh61WMh5Xavo8ErkYSqWwc";
+const W = 150, H = 52;
+const NS = "http://www.w3.org/2000/svg";
+// id: [x, y, phase, short name, weeks, dashed?]
+const N = {
+  SP00:[20,60,"a","Setup","0.5"], SP01:[200,60,"a","Know the data","1"], SP02:[380,60,"a","IPTO downloader","1.5"], SP03:[560,60,"b","Walking skeleton","1.5"],
+  SP04:[20,170,"c","Data model","0.75"], SP05:[200,170,"c","SCADA parser","2"], SP06:[380,170,"c","Time & DST","0.75"], SP07:[560,170,"c","Incremental loads","1.5"], SP08:[740,170,"c","Weather","1"],
+  SP09:[20,290,"d","Gold star schema","1.5"], SP10:[200,290,"d","Plants SCD2","1"], SP11:[380,290,"d","Data quality","1.5"], SP12:[580,290,"e","Daily ingestion","1"],
+  SP13:[470,440,"e","Databricks Job","0.75"], SP14:[650,400,"e","CI/CD","1.5"], SP15:[650,490,"f","Dashboard","1"], SP16:[830,440,"f","Portfolio","1"],
+  SP17:[470,600,"g","Azure storage","1.5"], SP18:[650,600,"g","Azure Function","1"], SP19:[830,600,"g","Azure Databricks","1"],
+  SP20:[40,460,"h","Forecasts","1.5",true], SP21:[230,460,"h","ENTSO-E prices","1.5",true], SP22:[40,560,"h","Backfill 2012–20","2",true], SP23:[230,560,"h","dbt gold","1",true]
+};
+// [points, arrow?, optional?]
+const E = [
+  [[170,86,200,86]],[[350,86,380,86]],[[530,86,560,86]],
+  [[635,112,635,141,95,141,95,170]],
+  [[170,196,200,196]],[[350,196,380,196]],[[530,196,560,196]],[[710,196,740,196]],
+  [[60,222,60,290]],
+  [[815,222,815,256,130,256,130,290]],
+  [[655,256,655,290]],
+  [[170,316,200,316]],[[350,316,380,316]],
+  [[455,342,455,380,545,380,545,440]],
+  [[655,342,655,380,545,380],false],
+  [[620,466,635,466,635,426,650,426]],
+  [[635,466,635,516,650,516]],
+  [[800,426,815,426,815,466,830,466]],
+  [[800,516,815,516,815,466],false],
+  [[905,492,905,575,545,575,545,600]],
+  [[620,626,650,626]],[[800,626,830,626]],
+  [[400,342,400,410],true,true]
+];
+const MS = {SP03:"M1", SP11:"M2", SP16:"M3"};
+
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+const gE = document.getElementById("edges"), gG = document.getElementById("groups"), gN = document.getElementById("nodes");
+E.forEach(([p, arrow = true, opt = false]) => {
+  const pts = []; for (let i = 0; i < p.length; i += 2) pts.push(p[i] + "," + p[i+1]);
+  const a = {points: pts.join(" "), class: "e" + (opt ? " opt" : "")};
+  if (arrow) a["marker-end"] = "url(#arrow)";
+  el("polyline", a, gE);
+});
+
+el("rect", {x:20, y:410, width:390, height:222, rx:10, class:"grp"}, gG);
+el("text", {x:36, y:438, class:"lbl"}, gG).textContent = "H · OPTIONAL · ANY ORDER AFTER SP11";
+el("text", {x:408, y:396, class:"lbl"}, gG).textContent = "optional";
+
+for (const id in N) {
+  const [x, y, ph, name, wk, dashed] = N[id];
+  const a = el("a", {href: PLAN + "#" + id, target: "_blank", class: "node"}, gN);
+  el("title", {}, a).textContent = id + " · " + name + " · " + wk + " weeks";
+  const g = el("g", {class: "n" + (dashed ? " dashed" : ""), style: "color:var(--ph-" + ph + ")"}, a);
+  el("rect", {x, y, width: W, height: H, rx: 6}, g);
+  el("rect", {x: x + 1, y: y + 1, width: 5, height: H - 2, class: "band"}, g);
+  el("text", {x: x + 12, y: y + 19, class: "id"}, g).textContent = id;
+  el("text", {x: x + W - 10, y: y + 19, class: "wk", "text-anchor": "end"}, g).textContent = wk + " wk";
+  el("text", {x: x + 12, y: y + 39, class: "nm"}, g).textContent = name;
+  if (MS[id]) {
+    const m = el("g", {class: "ms"}, gN);
+    el("circle", {cx: x + W, cy: y, r: 12}, m);
+    el("text", {x: x + W, y: y + 3.5, "text-anchor": "middle"}, m).textContent = MS[id];
+  }
+}
+
+// timeline
+const T = document.getElementById("timeline");
+const X = w => 40 + w * 38;
+for (let w = 0; w <= 24; w += 2) {
+  el("line", {x1: X(w), x2: X(w), y1: 84, y2: 90, class: "tick"}, T);
+  el("text", {x: X(w), y: 104, "text-anchor": "middle", class: "tick-l"}, T).textContent = w;
+}
+el("line", {x1: X(0), x2: X(24), y1: 84, y2: 84, class: "tick"}, T);
+const SEG = [["A",0,3,"a"],["B",3,4.5,"b"],["C",4.5,10.5,"c"],["D",10.5,14.5,"d"],["E",14.5,17.75,"e"],["F",17.75,19.75,"f"],["G",19.75,23.25,"g"]];
+SEG.forEach(([k, s, e, ph]) => {
+  el("rect", {x: X(s) + 1, y: 48, width: X(e) - X(s) - 2, height: 28, rx: 4, style: "fill:var(--ph-" + ph + ")" + (k === "G" ? ";opacity:.6" : "")}, T);
+  el("text", {x: (X(s) + X(e)) / 2, y: 66.5, "text-anchor": "middle", class: "seg-l"}, T).textContent = k;
+});
+[["M1",4.5],["M2",14.5],["M3",19.75]].forEach(([m, w]) => {
+  el("line", {x1: X(w), x2: X(w), y1: 26, y2: 84, class: "ms-line"}, T);
+  el("text", {x: X(w), y: 20, "text-anchor": "middle", class: "ms-l"}, T).textContent = m + " · wk " + w;
+});
+</script>
